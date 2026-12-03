@@ -1,0 +1,922 @@
+---
+title: "Remote and Hybrid Job Opportunities Across U.S. Occupational Sectors"
+author: "Maricela Collins"
+date: "2026-11-30"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+## Abstract
+
+For many individuals, the ability to work remotely or have a hybrid work schedule can make a difference in the types of jobs they are able to pursue. This may include parents, caregivers, individuals with disabilities, and those who need more flexibility in their work schedules. However, not all occupational sectors offer the same level of flexibility. The purpose of this research is to better understand how remote and hybrid job opportunities have changed over time, which sectors offer more of these opportunities, and what future trends may look like.
+
+Previous research has examined which jobs can be performed remotely and how remote work has changed since the COVID-19 pandemic. This study focuses specifically on differences across U.S. occupational sectors. Data obtained from Indeed Hiring Lab included 107,540 daily observations across 38 U.S. occupational sectors from January 2019 through September 2026. R and RStudio were used to analyze the data through descriptive statistics, visualizations, linear regression, and time-series forecasting. Three forecasting methods were compared: ARIMA, exponential smoothing (ETS), and naïve forecasting.
+
+The results show that the average percentage of remote and hybrid job postings across sectors increased from 4.13% in 2019 to 16.39% during the first nine months of 2026. Insurance, Legal, and Software Development had the highest average percentages in 2026. While 37 sectors showed positive historical linear trends, only four were statistically significant after adjusting for autocorrelation, unequal error variance, and multiple testing. The forecasting results suggest that the average across sectors will remain relatively stable at around 16% through September 2027.
+
+Understanding these differences may help job seekers broaden their job search and consider occupational sectors they may not have previously explored, especially when their skills and experience are transferable.
+
+## Introduction
+
+The COVID-19 pandemic changed the way many organizations operate and how individuals approach their job search. Although remote work existed before the pandemic, it became more common as organizations had to find ways to continue operating outside of a traditional office setting. Since then, remote and hybrid work arrangements have continued to be available, but the percentage of job postings offering these arrangements varies across occupational sectors.
+
+For some individuals, working remotely is more than just a preference. Parents, caregivers, individuals with disabilities, and students may rely on flexible work arrangements to balance employment with other responsibilities. Individuals living outside of larger cities may also have limited employment opportunities within their local area. Remote work can give these individuals access to opportunities they may not otherwise have.
+
+One challenge job seekers may face is knowing which occupational sectors offer more remote and hybrid opportunities. Someone searching for a remote position may limit their search to a particular industry without realizing that their education, skills, and previous work experience could be applied to positions in other sectors.
+
+The purpose of this research is to examine how remote and hybrid job posting percentages have changed across 38 U.S. occupational sectors between January 2019 and September 2026. The research will compare sectors, identify historical trends, and use statistical forecasting to estimate what these opportunities may look like over the next 12 months. By examining these differences, this research may help individuals make more informed decisions when searching for employment or considering a career change.
+
+## Literature Review
+
+Previous research on remote work has focused on which jobs can be performed from home and how the availability of remote work has changed since the COVID-19 pandemic. While these studies provide useful information, there is a difference between a job that can be performed remotely and an employer actually offering that option.
+
+Dingel and Neiman (2020) examined which jobs could be performed entirely from home based on the tasks and responsibilities associated with different occupations. Their research estimated that approximately 37% of jobs in the United States could be performed from home. However, just because a job can be performed remotely does not necessarily mean that employers are willing to offer remote or hybrid work arrangements.
+
+Adrjan et al. (2025) examined remote work using online job postings across 20 countries. Their research provides insight into how employers have advertised work-from-home opportunities following the COVID-19 pandemic. Using job postings is particularly useful because it allows researchers to examine what employers are offering rather than focusing only on whether a job can be performed remotely.
+
+Although these studies provide a better understanding of remote work, there is still value in examining how these opportunities differ across occupational sectors in the United States. Knowing that remote work is available does not necessarily help job seekers determine where they should focus their search or whether opportunities in a particular sector are increasing or decreasing.
+
+This research builds on previous studies by comparing remote and hybrid job posting percentages across 38 U.S. occupational sectors. In addition to examining historical trends and changes in sector rankings, forecasting is used to estimate how the availability of these opportunities may change in the future.
+
+## Research Questions
+
+This research seeks to answer the following questions:
+
+- Which of the 38 U.S. occupational sectors have the highest and lowest percentages of job postings advertising remote or hybrid work?
+
+- How do the top five and bottom five occupational sectors compare, and have these rankings changed over time?
+
+- Which occupational sectors have experienced increasing, decreasing, or relatively stable remote and hybrid job posting percentages over time?
+
+- Based on historical trends, what can statistical analysis and forecasting suggest about future remote and hybrid job posting opportunities across occupational sectors?
+
+## Theory
+
+Before conducting this research, I expected occupational sectors that rely heavily on technology, computers, and digital communication to have higher percentages of remote and hybrid job postings. These types of jobs generally involve responsibilities that can be performed without requiring employees to be physically present in a workplace.
+
+I expected IT Systems & Solutions, Software Development, Customer Service, Media & Communications, and Marketing to be among the top five occupational sectors. On the other hand, I expected Dental, Physicians & Surgeons, Retail, Production & Manufacturing, and Driving to be among the bottom five because many of the responsibilities within these sectors require employees to be physically present.
+
+I also expected sectors with higher percentages of remote and hybrid job postings to maintain relatively strong rankings over time. Customer Service was expected to remain relatively high because many customer service responsibilities can be handled over the phone or through online communication. Marketing was also expected to experience growth following the pandemic because of its reliance on digital platforms.
+
+As for future trends, I expected remote and hybrid job posting percentages to remain higher than they were before the COVID-19 pandemic, although the amount of growth would likely vary by occupational sector.
+
+## Data
+
+The data used for this research was obtained from the Indeed Hiring Lab Data Portal (Indeed Hiring Lab, n.d.). The dataset contains daily percentages of job postings advertising remote or hybrid work across 38 occupational sectors in the United States.
+
+The data was downloaded in four separate CSV files and combined into one dataset for analysis. The combined dataset contains 107,540 observations covering January 1, 2019, through September 30, 2026. This time period was selected to allow for comparisons before, during, and after the COVID-19 pandemic.
+
+One limitation of this dataset is that it measures the percentage of job postings advertising remote or hybrid work rather than the actual number of available positions or individuals working remotely. A sector with a higher percentage does not necessarily have more remote job openings than a larger sector with a lower percentage. The data is also organized by occupational sector rather than individual job titles.
+
+### Data Import and Preparation
+
+Before beginning the analysis, the dataset was imported into R and examined to ensure that the variables were formatted correctly and that there were no missing values or duplicate observations.
+
+```{r data-import}
+# Import the combined Indeed Hiring Lab dataset
+indeed <- read.csv(
+    "Project Data/Indeed_US_Remote_Hybrid_38_Sectors_2019_2026_COMBINED.csv"
+)
+
+# Convert the date variable to Date format
+indeed$dateString <- as.Date(indeed$dateString)
+
+# Examine the structure of the dataset
+str(indeed)
+
+# Display the first six observations
+head(indeed)
+```
+
+```{r data-validation}
+# Check the total number of observations and variables
+dim(indeed)
+
+# Verify the number of occupational sectors
+length(unique(indeed$sectorName))
+
+# Verify the date range
+range(indeed$dateString)
+
+# Confirm that the data contains only U.S. observations
+unique(indeed$countryName)
+
+# Check for missing values
+sum(is.na(indeed))
+
+# Check for duplicate observations
+sum(duplicated(indeed))
+
+# Verify the number of observations per sector
+table(indeed$sectorName)
+
+# Check for duplicate or missing date-sector combinations
+table(table(indeed$dateString, indeed$sectorName))
+```
+
+After examining the dataset, no missing values or duplicate observations were identified. Each of the 38 occupational sectors contained 2,830 daily observations, with one observation per sector for each date. Since the dataset was complete and consistent across all sectors, no observations needed to be removed.
+
+### Descriptive Statistics
+
+Descriptive statistics were used to get a better understanding of the distribution of remote and hybrid job posting percentages before examining individual occupational sectors.
+
+```{r descriptive-statistics}
+# Calculate summary statistics
+summary(indeed$value)
+
+# Calculate the standard deviation
+sd(indeed$value)
+```
+
+The percentage of job postings advertising remote or hybrid work ranged from 0.12% to 45.18%, with a mean of 13.13% and a median of 9.16%. The standard deviation was 10.42 percentage points, showing considerable variation across the observations. The difference between the mean and median suggests that some higher percentages are pulling the average upward.
+
+A histogram was created to better understand how these percentages were distributed throughout the dataset.
+
+```{r distribution, fig.width=7, fig.height=4.5}
+# Visualize the distribution of remote and hybrid job postings
+hist(indeed$value,
+     main = "Distribution of Remote and Hybrid Job Postings",
+     xlab = "Percentage of Job Postings",
+     col = "lightblue",
+     breaks = 30)
+```
+
+The histogram shows a right-skewed distribution, with a greater concentration of observations at lower percentages. This provides an initial indication that higher percentages of remote and hybrid job postings are not equally common across all sector and date combinations.
+
+## Methodology
+
+The analysis was conducted using R (R Core Team, 2026) and RStudio and was divided into three main parts: historical analysis, linear regression, and time-series forecasting. Each part was used to address different aspects of the research questions.
+
+The forecast package was used for time-series forecasting (Hyndman & Khandakar, 2008), while the sandwich and lmtest packages were used to evaluate statistical significance while accounting for autocorrelation and unequal error variance (Zeileis, 2004; Zeileis & Hothorn, 2002; Zeileis et al., 2020).
+
+Historical analysis was used to compare remote and hybrid job posting percentages across occupational sectors and identify changes over time. Linear regression was then used to examine the direction and statistical significance of historical trends within each sector. Finally, time-series forecasting was used to estimate future remote and hybrid job posting percentages.
+
+### Historical Analysis
+
+Average percentages were calculated for each occupational sector across the entire dataset. Annual averages were also calculated to examine changes over time and compare sector rankings before the pandemic with the most recent year of available data.
+
+When calculating averages across all 38 sectors, each sector was given equal weight. Therefore, these averages represent the mean percentage across occupational sectors rather than the overall percentage of all job postings in the United States.
+
+```{r historical-analysis}
+# Calculate the historical average for each occupational sector
+sector_avg <- aggregate(value ~ sectorName,
+                        data = indeed,
+                        FUN = mean)
+
+# Rank sectors from highest to lowest
+sector_avg <- sector_avg[order(-sector_avg$value), ]
+
+# Extract the year from each observation
+indeed$year <- format(indeed$dateString, "%Y")
+
+# Calculate annual averages across all sectors
+annual_avg <- aggregate(value ~ year,
+                        data = indeed,
+                        FUN = mean)
+
+# Calculate annual averages for each occupational sector
+sector_annual <- aggregate(value ~ year + sectorName,
+                           data = indeed,
+                           FUN = mean)
+
+# Calculate daily averages across all sectors
+daily_avg <- aggregate(value ~ dateString,
+                       data = indeed,
+                       FUN = mean)
+```
+
+To determine whether sector rankings changed over time, the annual averages for 2019 and 2026 were ranked from highest to lowest. The difference between these averages was also calculated for each sector to measure historical growth in percentage points. Since the 2026 data only covers January through September, this comparison includes a partial year.
+
+```{r historical-rankings}
+# Separate the 2019 and 2026 annual averages
+rank_2019 <- subset(sector_annual, year == 2019)
+rank_2026 <- subset(sector_annual, year == 2026)
+
+# Rank each year from highest to lowest
+rank_2019 <- rank_2019[order(-rank_2019$value), ]
+rank_2026 <- rank_2026[order(-rank_2026$value), ]
+
+# Combine the 2019 and 2026 sector averages
+sector_growth <- merge(
+    rank_2019,
+    rank_2026,
+    by = "sectorName",
+    suffixes = c("_2019", "_2026")
+)
+
+# Calculate the change in percentage points
+sector_growth$change <- sector_growth$value_2026 -
+                        sector_growth$value_2019
+
+# Rank sectors by historical growth
+sector_growth <- sector_growth[
+    order(-sector_growth$change), ]
+```
+
+### Monthly Data Preparation
+
+Since the original dataset contains daily observations, monthly averages were calculated to make it easier to examine long-term trends and reduce the influence of daily fluctuations. This resulted in 93 months of data for each of the 38 occupational sectors, providing a total of 3,534 monthly sector observations.
+
+```{r monthly-preparation}
+# Extract the year and month from each date
+indeed$month <- format(indeed$dateString, "%Y-%m")
+
+# Calculate monthly averages for each sector
+sector_monthly <- aggregate(
+    value ~ month + sectorName,
+    data = indeed,
+    FUN = mean
+)
+
+# Calculate monthly averages across all sectors
+monthly_avg <- aggregate(
+    value ~ month,
+    data = sector_monthly,
+    FUN = mean
+)
+
+# Arrange the monthly averages chronologically
+monthly_avg <- monthly_avg[order(monthly_avg$month), ]
+
+# Create a numerical month index for linear regression
+sector_monthly$MonthIndex <- match(
+    sector_monthly$month,
+    sort(unique(sector_monthly$month))
+)
+
+# Verify the dimensions of the monthly dataset
+dim(sector_monthly)
+```
+
+### Linear Regression
+
+Linear regression was used to examine whether remote and hybrid job posting percentages increased or decreased over time within each occupational sector. The monthly slope was used to measure the direction and rate of change, while the p-value was used to evaluate statistical significance. R-squared was also calculated to determine how much of the variation in each sector could be explained by the linear trend.
+
+```{r linear-regression}
+# Conduct linear regression for each occupational sector
+sector_regression <- do.call(rbind,
+    lapply(split(sector_monthly, sector_monthly$sectorName),
+        function(x) {
+            model <- lm(value ~ MonthIndex, data = x)
+            stats <- summary(model)
+
+            data.frame(
+                sectorName = x$sectorName[1],
+                Monthly_Slope = coef(model)[2],
+                P_Value = stats$coefficients[2, 4],
+                R_Squared = stats$r.squared
+            )
+        }
+    )
+)
+
+# Rank sectors by monthly slope
+sector_regression <- sector_regression[
+    order(-sector_regression$Monthly_Slope), ]
+
+# Reset row names
+rownames(sector_regression) <- NULL
+```
+
+Since the dataset contains monthly observations over time, consecutive observations may be related. To account for autocorrelation and unequal error variance, Newey-West standard errors were used to calculate adjusted p-values. The Holm method was also applied because conducting 38 separate statistical tests increases the possibility of false-positive results. A significance level of 0.05 was used to evaluate the final adjusted p-values.
+
+```{r regression-adjustments}
+# Load the packages needed for regression adjustments
+library(sandwich)
+library(lmtest)
+
+# Calculate Newey-West adjusted p-values for each sector
+sector_regression$HAC_P_Value <- sapply(
+    sector_regression$sectorName,
+    function(sector) {
+        x <- subset(sector_monthly, sectorName == sector)
+        x <- x[order(x$MonthIndex), ]
+
+        model <- lm(value ~ MonthIndex, data = x)
+
+        adjusted <- coeftest(
+            model,
+            vcov. = NeweyWest(model)
+        )
+
+        adjusted["MonthIndex", 4]
+    }
+)
+
+# Adjust for multiple statistical tests using the Holm method
+sector_regression$Adjusted_P_Value <- p.adjust(
+    sector_regression$HAC_P_Value,
+    method = "holm"
+)
+```
+
+Although linear regression provides information about the overall direction of historical trends, it may not fully capture changes that occurred during and after the pandemic. For this reason, the regression results were considered alongside historical averages, visualizations, and forecasting results.
+
+### Time-Series Forecasting
+
+Time-series forecasting was used to estimate future remote and hybrid job posting percentages based on historical observations. Although the original research proposal focused on a six-month forecast, the forecasting period was extended to 12 months to provide a longer outlook from October 2026 through September 2027.
+
+Three forecasting methods were selected for comparison:
+
+- Autoregressive Integrated Moving Average (ARIMA), which uses historical patterns and relationships between observations over time.
+- Exponential Smoothing (ETS), which places greater weight on more recent observations and can account for trends and seasonality.
+- Naive forecasting, which uses the most recent observation as the prediction for future periods.
+
+To compare the accuracy of these methods, the monthly data was divided into training and testing datasets. The training dataset covered January 2019 through September 2025, while the testing dataset covered October 2025 through September 2026.
+
+```{r forecasting-preparation}
+# Load the forecasting package
+library(forecast)
+
+# Create a monthly time series
+remote_ts <- ts(
+    monthly_avg$value,
+    start = c(2019, 1),
+    frequency = 12
+)
+
+# Create the training dataset
+train_ts <- window(remote_ts, end = c(2025, 9))
+
+# Create the testing dataset
+test_ts <- window(remote_ts, start = c(2025, 10))
+
+# Verify the number of months in each dataset
+length(remote_ts)
+length(train_ts)
+length(test_ts)
+```
+
+### Forecasting Model Comparison
+
+Each forecasting model was fitted using the training dataset. Predictions were then compared with the actual percentages in the testing dataset to evaluate how accurately each model performed.
+
+Root Mean Squared Error (RMSE) was selected as the primary measure of forecasting accuracy because it places greater emphasis on larger prediction errors. Mean Absolute Error (MAE) and Mean Absolute Percentage Error (MAPE) were also examined. Lower values indicate better forecasting accuracy.
+
+```{r model-comparison}
+# Fit the three forecasting models using the training data
+arima_train <- auto.arima(train_ts)
+ets_train <- ets(train_ts)
+
+# Generate 12-month forecasts for each model
+arima_test_forecast <- forecast(arima_train, h = 12)
+ets_test_forecast <- forecast(ets_train, h = 12)
+naive_test_forecast <- naive(train_ts, h = 12)
+
+# Compare forecast accuracy against actual observations
+model_comparison <- rbind(
+    ARIMA = accuracy(arima_test_forecast, test_ts)[2, ],
+    Naive = accuracy(naive_test_forecast, test_ts)[2, ],
+    ETS = accuracy(ets_test_forecast, test_ts)[2, ]
+)
+
+# Display the model comparison
+round(model_comparison, 4)
+```
+
+Based on the model comparison, ETS was selected for the overall forecast because it produced the lowest error across all three accuracy measures. The selected model was then fitted using the complete historical dataset to forecast the next 12 months.
+
+```{r final-overall-model}
+# Fit the ETS model using all 93 months of historical data
+final_ets_model <- ets(remote_ts)
+
+# Display the selected model and its parameters
+summary(final_ets_model)
+
+# Generate forecasts from October 2026 through September 2027
+final_ets_forecast <- forecast(
+    final_ets_model,
+    h = 12,
+    level = c(80, 95)
+)
+```
+
+Residual diagnostics were also conducted to determine whether patterns remained in the model's prediction errors. The Ljung-Box test was used to examine whether significant autocorrelation remained in the residuals.
+
+```{r residual-diagnostics, fig.width=7, fig.height=6}
+# Examine residuals from the selected ETS model
+checkresiduals(final_ets_model)
+```
+
+The Ljung-Box test produced a p-value of 0.6187, indicating no statistically significant evidence of remaining autocorrelation in the residuals.
+
+### Sector-Level Forecasting
+
+Since historical trends varied across occupational sectors, using the same forecasting model for every sector may not provide the most accurate results. Therefore, ARIMA, ETS, and naive forecasting were compared separately for each of the 38 sectors. The model with the lowest RMSE for each sector was selected to generate its 12-month forecast.
+
+```{r sector-time-series}
+# Identify all occupational sectors
+sectors <- unique(sector_monthly$sectorName)
+
+# Create a separate monthly time series for each sector
+sector_ts_list <- lapply(sectors, function(sector) {
+    sector_data <- subset(
+        sector_monthly,
+        sectorName == sector
+    )
+
+    sector_data <- sector_data[
+        order(sector_data$month), ]
+
+    ts(sector_data$value,
+       start = c(2019, 1),
+       frequency = 12)
+})
+
+# Assign sector names to the time series
+names(sector_ts_list) <- sectors
+
+# Verify the number and length of the time series
+length(sector_ts_list)
+unique(sapply(sector_ts_list, length))
+```
+
+Each sector's monthly time series was divided into the same training and testing periods used for the overall forecast. The RMSE was calculated for each forecasting method, and the model with the lowest RMSE was selected for each sector.
+
+```{r sector-model-comparison}
+# Compare forecasting models for each occupational sector
+sector_model_comparison <- do.call(rbind,
+    lapply(sectors, function(sector) {
+
+        x <- sector_ts_list[[sector]]
+
+        # Divide the data into training and testing periods
+        train <- window(x, end = c(2025, 9))
+        test <- window(x, start = c(2025, 10))
+
+        # Generate forecasts using each method
+        arima_fc <- forecast(auto.arima(train), h = 12)
+        ets_fc <- forecast(ets(train), h = 12)
+        naive_fc <- naive(train, h = 12)
+
+        # Record the RMSE for each model
+        data.frame(
+            sectorName = sector,
+            Model = c("ARIMA", "ETS", "Naive"),
+            RMSE = c(
+                accuracy(arima_fc, test)[2, "RMSE"],
+                accuracy(ets_fc, test)[2, "RMSE"],
+                accuracy(naive_fc, test)[2, "RMSE"]
+            )
+        )
+    })
+)
+
+# Select the model with the lowest RMSE for each sector
+best_sector_models <- do.call(rbind,
+    lapply(split(sector_model_comparison,
+                 sector_model_comparison$sectorName),
+        function(x) {
+            x[which.min(x$RMSE), ]
+        }
+    )
+)
+
+rownames(best_sector_models) <- NULL
+
+# Display the number of sectors assigned to each model
+table(best_sector_models$Model)
+```
+
+After selecting the best forecasting method for each sector, the selected models were fitted using all 93 months of historical data. Forecasts were generated for October 2026 through September 2027, along with 80% and 95% prediction intervals to account for uncertainty in future estimates.
+
+```{r sector-forecasts}
+# Generate forecasts using the selected model for each sector
+sector_forecasts <- lapply(sectors, function(sector) {
+
+    x <- sector_ts_list[[sector]]
+
+    # Identify the selected forecasting method
+    best_model <- best_sector_models$Model[
+        best_sector_models$sectorName == sector
+    ]
+
+    # Fit the selected model and generate forecasts
+    if (best_model == "ARIMA") {
+        forecast(auto.arima(x), h = 12, level = c(80, 95))
+    } else if (best_model == "ETS") {
+        forecast(ets(x), h = 12, level = c(80, 95))
+    } else {
+        naive(x, h = 12, level = c(80, 95))
+    }
+})
+
+# Assign sector names to the forecasts
+names(sector_forecasts) <- sectors
+
+# Verify the number of completed sector forecasts
+length(sector_forecasts)
+```
+
+The individual sector forecasts were combined into a single dataset to make comparisons across all 38 occupational sectors. The average forecasted percentage for each sector was calculated and ranked from highest to lowest.
+
+The forecasted averages were also compared with the most recent 12 months of historical data to identify sectors that may experience increasing or decreasing percentages of remote and hybrid job postings.
+
+```{r forecast-summary}
+# Combine monthly forecasts and prediction intervals
+sector_forecast_table <- do.call(rbind,
+    lapply(sectors, function(sector) {
+
+        fc <- sector_forecasts[[sector]]
+
+        data.frame(
+            sectorName = sector,
+            month = format(
+                seq(as.Date("2026-10-01"),
+                    by = "month", length.out = 12),
+                "%Y-%m"
+            ),
+            Forecast = as.numeric(fc$mean),
+            Lower80 = as.numeric(fc$lower[, 1]),
+            Upper80 = as.numeric(fc$upper[, 1]),
+            Lower95 = as.numeric(fc$lower[, 2]),
+            Upper95 = as.numeric(fc$upper[, 2])
+        )
+    })
+)
+
+rownames(sector_forecast_table) <- NULL
+
+# Calculate average forecasted percentages by sector
+sector_forecast_avg <- aggregate(
+    Forecast ~ sectorName,
+    data = sector_forecast_table,
+    FUN = mean
+)
+
+# Rank sectors by forecasted average
+sector_forecast_avg <- sector_forecast_avg[
+    order(-sector_forecast_avg$Forecast), ]
+
+# Calculate averages for the most recent 12 historical months
+recent_history <- subset(
+    sector_monthly,
+    month >= "2025-10" & month <= "2026-09"
+)
+
+recent_avg <- aggregate(
+    value ~ sectorName,
+    data = recent_history,
+    FUN = mean
+)
+
+names(recent_avg)[2] <- "Historical"
+
+# Compare historical and forecasted averages
+sector_forecast_change <- merge(
+    recent_avg,
+    sector_forecast_avg,
+    by = "sectorName"
+)
+
+# Calculate projected changes in percentage points
+sector_forecast_change$Change <-
+    sector_forecast_change$Forecast -
+    sector_forecast_change$Historical
+
+# Rank sectors by projected change
+sector_forecast_change <- sector_forecast_change[
+    order(-sector_forecast_change$Change), ]
+
+# Verify the number of monthly forecasts
+dim(sector_forecast_table)
+
+# Check for missing forecast values
+sum(is.na(sector_forecast_table))
+```
+
+Forecasting provides an estimate of future trends rather than a guarantee of what will occur. Changes in economic conditions, technology, employer policies, and other factors may influence the actual availability of remote and hybrid job opportunities. The forecasting models may also produce prediction intervals outside the possible percentage range of 0% to 100%. These intervals should be interpreted with caution.
+
+## Results
+
+### Historical Sector Rankings
+
+The first research question focused on identifying which occupational sectors had the highest and lowest percentages of remote and hybrid job postings. Average percentages were calculated across the entire research period to compare all 38 sectors.
+
+```{r historical-ranking-results, fig.width=8, fig.height=9}
+# Display historical sector rankings
+knitr::kable(
+    sector_avg,
+    digits = 2,
+    col.names = c("Occupational Sector", "Average Percentage")
+)
+
+# Visualize historical sector rankings
+par(mar = c(5, 16, 4, 2))
+
+barplot(
+    rev(sector_avg$value),
+    names.arg = rev(sector_avg$sectorName),
+    horiz = TRUE,
+    las = 1,
+    col = "steelblue",
+    cex.names = 0.65,
+    main = "Average Remote and Hybrid Job Postings by Sector",
+    xlab = "Average Percentage",
+    xlim = c(0, 35)
+)
+```
+
+Software Development had the highest average percentage of remote and hybrid job postings throughout the research period at 30.20%, followed by IT Infrastructure, Operations & Support at 29.17% and Insurance at 27.13%. Dental, Driving, and Retail had the lowest average percentages.
+
+While some of these findings were expected, Insurance was one sector that stood out. Its average percentage was higher than several technology-related sectors, suggesting that remote and hybrid opportunities are not limited to occupations commonly associated with technology.
+
+### Historical Trends Over Time
+
+```{r historical-trend-results, fig.width=7, fig.height=4.5}
+# Display annual averages
+knitr::kable(
+    annual_avg,
+    digits = 2,
+    col.names = c("Year", "Average Percentage")
+)
+
+# Visualize historical daily trends
+plot(
+    daily_avg$dateString,
+    daily_avg$value,
+    type = "l",
+    col = "steelblue",
+    lwd = 2,
+    main = "Remote and Hybrid Job Posting Trends (2019-2026)",
+    xlab = "Year",
+    ylab = "Average Percentage"
+)
+```
+
+The average percentage of remote and hybrid job postings across occupational sectors increased from 4.13% in 2019 to 15.88% in 2022. Much of this growth occurred between 2020 and 2022, which coincides with the COVID-19 pandemic and the changes many organizations made to their work arrangements.
+
+What is also interesting is that these percentages did not return to pre-pandemic levels. From 2023 through September 2026, the average remained relatively stable at around 16%. Although the rapid growth slowed down, remote and hybrid job posting percentages remained considerably higher than they were in 2019.
+
+### Changes in Sector Rankings
+
+To address the second research question, the top five and bottom five occupational sectors in 2019 were compared with those in 2026.
+
+```{r ranking-comparison-results}
+# Create a comparison of the top five sectors
+top_comparison <- data.frame(
+    Rank = 1:5,
+    Sector_2019 = head(rank_2019$sectorName, 5),
+    Average_2019 = head(rank_2019$value, 5),
+    Sector_2026 = head(rank_2026$sectorName, 5),
+    Average_2026 = head(rank_2026$value, 5)
+)
+
+knitr::kable(top_comparison, digits = 2,
+             caption = "Top Five Occupational Sectors")
+
+# Create a comparison of the bottom five sectors
+bottom_comparison <- data.frame(
+    Rank = 34:38,
+    Sector_2019 = tail(rank_2019$sectorName, 5),
+    Average_2019 = tail(rank_2019$value, 5),
+    Sector_2026 = tail(rank_2026$sectorName, 5),
+    Average_2026 = tail(rank_2026$value, 5)
+)
+
+knitr::kable(bottom_comparison, digits = 2,
+             caption = "Bottom Five Occupational Sectors")
+```
+
+Insurance moved from fourth place in 2019 to first place in 2026, increasing from 7.89% to 38.94%. Legal and Data & Analytics also moved into the top five, while Software Development and IT Infrastructure, Operations & Support maintained relatively high rankings.
+
+The bottom five sectors experienced fewer changes in their rankings. Dental, Driving, Pharmacy, and Retail remained among the bottom five in both years. Hospitality & Tourism replaced Production & Manufacturing in the bottom five in 2026.
+
+These findings show that while remote and hybrid job posting percentages increased across sectors, the amount of growth was not the same for every sector. Some sectors experienced enough growth to significantly change their rankings.
+
+### Historical Growth and Linear Regression Results
+
+Although sector rankings provide insight into which sectors offer higher percentages of remote and hybrid job postings, they do not necessarily show which sectors have experienced the most growth.
+
+```{r historical-growth-results, fig.width=8, fig.height=9}
+# Display historical growth by sector
+knitr::kable(
+    sector_growth[, c("sectorName", "value_2019",
+                      "value_2026", "change")],
+    digits = 2,
+    col.names = c("Occupational Sector", "2019 (%)",
+                  "2026 (%)", "Change (pp)")
+)
+
+# Visualize historical growth
+par(mar = c(5, 16, 4, 2))
+
+barplot(
+    rev(sector_growth$change),
+    names.arg = rev(sector_growth$sectorName),
+    horiz = TRUE,
+    las = 1,
+    col = "steelblue",
+    cex.names = 0.65,
+    main = "Historical Growth by Occupational Sector",
+    xlab = "Change in Percentage Points",
+    xlim = c(0, 35)
+)
+```
+
+All 38 occupational sectors had higher average percentages in 2026 than in 2019. Insurance experienced the largest increase at 31.05 percentage points, followed by Legal at 28.98 and Data & Analytics at 26.78. Driving experienced the smallest increase at approximately 0.35 percentage points.
+
+Linear regression was also used to examine the direction of historical trends throughout the entire research period rather than comparing only two years.
+
+```{r regression-results}
+# Prepare regression results for display
+regression_display <- sector_regression
+regression_display$Adjusted_P_Value <- format.pval(
+  regression_display$Adjusted_P_Value,
+  digits = 4,
+  eps = 1e-15
+)
+
+# Display regression results for all sectors
+knitr::kable(
+  regression_display[, c("sectorName", "Monthly_Slope",
+                         "R_Squared", "Adjusted_P_Value")],
+  digits = 4,
+  row.names = FALSE,
+  col.names = c("Occupational Sector", "Monthly Slope",
+                "R-Squared", "Adjusted P-Value")
+)
+
+# Identify statistically significant trends
+significant_sectors <- subset(
+  sector_regression,
+  Adjusted_P_Value < 0.05
+)
+
+significant_display <- significant_sectors
+significant_display$Adjusted_P_Value <- format.pval(
+  significant_display$Adjusted_P_Value,
+  digits = 4,
+  eps = 1e-15
+)
+
+knitr::kable(
+  significant_display[, c("sectorName", "Monthly_Slope",
+                          "Adjusted_P_Value")],
+  digits = 4,
+  row.names = FALSE,
+  col.names = c("Occupational Sector", "Monthly Slope",
+                "Adjusted P-Value"),
+  caption = "Statistically Significant Historical Trends"
+)
+```
+
+The regression results showed positive monthly slopes for 37 of the 38 occupational sectors. Legal, Data & Analytics, and Insurance had the largest estimated monthly increases. Driving was the only sector with a negative monthly slope.
+
+However, after accounting for autocorrelation, unequal error variance, and multiple statistical tests, only four sectors had statistically significant positive linear trends: Aviation, Pharmacy, Production & Manufacturing, and Hospitality & Tourism.
+
+One important distinction is that a sector can experience substantial historical growth without having a statistically significant linear trend. Much of the growth occurred during the pandemic, followed by periods of slower growth or relative stability. This helps explain why the historical comparisons and linear regression results may differ.
+
+### Overall Forecasting Results
+
+The ETS model was selected to forecast the average percentage of remote and hybrid job postings across all 38 occupational sectors.
+
+```{r overall-forecast-results, fig.width=7, fig.height=4.5}
+# Display the 12-month forecast
+knitr::kable(
+    as.data.frame(final_ets_forecast),
+    digits = 2,
+    caption = "Overall Forecast: October 2026 - September 2027"
+)
+
+# Visualize the overall forecast
+plot(
+    final_ets_forecast,
+    main = "Forecast of Remote and Hybrid Job Postings",
+    xlab = "Year",
+    ylab = "Average Percentage",
+    col = "steelblue",
+    lwd = 2
+)
+```
+
+The forecasting results suggest that the average percentage across occupational sectors will remain relatively stable over the next 12 months. The forecast begins at approximately 16.15% in October 2026 and gradually decreases to 15.97% in September 2027.
+
+The prediction intervals become wider further into the forecasting period, reflecting greater uncertainty. By September 2027, the 95% prediction interval ranges from approximately 11.32% to 20.61%.
+
+Although the model predicts a slight decrease, the forecasted percentages remain considerably higher than those observed before the pandemic.
+
+### Projected Sector Rankings
+
+While the overall forecast suggests relative stability, individual occupational sectors may experience different trends.
+
+```{r projected-ranking-results, fig.width=8, fig.height=9}
+# Display projected sector rankings
+knitr::kable(
+    sector_forecast_avg,
+    digits = 2,
+    col.names = c("Occupational Sector", "Forecasted Average (%)")
+)
+
+# Visualize projected sector rankings
+par(mar = c(5, 16, 4, 2))
+
+barplot(
+    rev(sector_forecast_avg$Forecast),
+    names.arg = rev(sector_forecast_avg$sectorName),
+    horiz = TRUE,
+    las = 1,
+    col = "steelblue",
+    cex.names = 0.65,
+    main = "Projected Remote and Hybrid Job Postings by Sector",
+    xlab = "Average Forecasted Percentage",
+    xlim = c(0, 40)
+)
+```
+
+Insurance is projected to have the highest average percentage at 35.23%, followed by Legal at 34.38%, Data & Analytics at 33.00%, Software Development at 30.57%, and IT Infrastructure, Operations & Support at 29.01%.
+
+Driving, Dental, and Retail are projected to remain among the sectors with the lowest percentages of remote and hybrid job postings.
+
+### Projected Changes by Occupational Sector
+
+```{r projected-change-results, fig.width=8, fig.height=9}
+# Display projected changes
+knitr::kable(
+    sector_forecast_change,
+    digits = 2,
+    col.names = c("Occupational Sector", "Historical (%)",
+                  "Forecast (%)", "Change (pp)")
+)
+
+# Assign colors based on the direction of change
+change_colors <- ifelse(
+    sector_forecast_change$Change >= 0,
+    "seagreen3",
+    "indianred2"
+)
+
+# Visualize projected changes
+par(mar = c(5, 16, 4, 2))
+
+barplot(
+    rev(sector_forecast_change$Change),
+    names.arg = rev(sector_forecast_change$sectorName),
+    horiz = TRUE,
+    las = 1,
+    col = rev(change_colors),
+    cex.names = 0.65,
+    main = "Projected Changes by Occupational Sector",
+    xlab = "Projected Change in Percentage Points",
+    xlim = c(-4, 4)
+)
+
+abline(v = 0, lwd = 1.5)
+```
+
+Of the 38 occupational sectors, 21 are projected to experience an increase and 17 are projected to experience a decrease compared with the most recent 12 months of historical data.
+
+Physicians & Surgeons is projected to experience the largest increase at 3.13 percentage points, followed by Scientific Research & Development at 2.12 percentage points and Architecture at 1.75 percentage points.
+
+Insurance is projected to experience the largest decrease at 3.18 percentage points. However, despite this projected decrease, Insurance is still expected to maintain the highest average percentage of remote and hybrid job postings.
+
+This is an important distinction for job seekers because a sector experiencing a decrease may still offer a higher percentage of remote and hybrid opportunities than a sector experiencing growth.
+
+## Implications
+
+The findings from this research may be particularly useful for individuals who need remote or hybrid employment because of personal circumstances. When searching for employment, individuals may focus on sectors they are familiar with without considering how their education, skills, and previous work experience could transfer to other sectors.
+
+One finding that surprised me was the ranking of Insurance and Legal compared with some of the technology-related sectors. I also expected Customer Service to rank much higher because many of its responsibilities can be performed remotely. These findings show why it is important to look at what employers are actually offering rather than making assumptions based on the type of work being performed.
+
+Job seekers may benefit from expanding their search to include occupational sectors they had not previously considered. For example, individuals with experience in administration, customer service, human resources, or project management may have transferable skills that can be applied across several sectors.
+
+Employers may also benefit from understanding how remote and hybrid job posting percentages differ across occupational sectors. Offering flexible work arrangements, when possible, may help organizations reach a wider pool of qualified applicants, including individuals who may otherwise have difficulty accepting traditional in-office positions.
+
+For future research, it would be beneficial to examine individual job titles within each occupational sector and distinguish between fully remote and hybrid positions. Including the actual number of job postings, salary information, geographic location, and experience requirements could also provide a more complete understanding of the opportunities available to job seekers.
+
+Future researchers could also update the forecasting models as new data becomes available and compare the predicted percentages with actual results to determine how well the models perform over time.
+
+## Conclusion
+
+The purpose of this research was to examine how remote and hybrid job posting percentages have changed across 38 U.S. occupational sectors and what future opportunities may look like. The findings showed that although remote and hybrid job posting percentages increased considerably following the COVID-19 pandemic, the amount of growth varied across sectors.
+
+Some of my original expectations were supported by the results, while others were not. Software Development maintained a relatively high ranking, while Dental, Driving, and Retail remained among the lowest-ranked sectors. However, Insurance and Legal ranked higher than I originally expected, while Customer Service ranked considerably lower.
+
+The forecasting results suggest that the average percentage across occupational sectors will remain relatively stable at around 16% through September 2027. However, individual sectors are expected to experience different levels of growth and decline.
+
+Overall, this research provided a better understanding of where remote and hybrid job opportunities may be more common. Rather than limiting their job search to occupations they are familiar with, individuals may benefit from exploring other sectors where their existing skills and experience can be applied.
+
+## References
+
+Adrjan, P., Ciminelli, G., Judes, A., Koelle, M., Schwellnus, C., & Sinclair, T. M. (2025). Working from home after COVID-19: Evidence from job postings in 20 countries. *Labour Economics, 96*, Article 102751. https://doi.org/10.1016/j.labeco.2025.102751
+
+Dingel, J. I., & Neiman, B. (2020). How many jobs can be done at home? *Journal of Public Economics, 189*, Article 104235. https://doi.org/10.1016/j.jpubeco.2020.104235
+
+Hyndman, R. J., & Khandakar, Y. (2008). Automatic time series forecasting: The forecast package for R. *Journal of Statistical Software, 27*(3), 1–22. https://doi.org/10.18637/jss.v027.i03
+
+Indeed Hiring Lab. (n.d.). *Hiring Lab data portal*. https://data.indeed.com/
+
+R Core Team. (2026). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing. https://www.r-project.org/
+
+Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix estimators. *Journal of Statistical Software, 11*(10), 1–17. https://doi.org/10.18637/jss.v011.i10
+
+Zeileis, A., & Hothorn, T. (2002). Diagnostic checking in regression relationships. *R News, 2*(3), 7–10. https://CRAN.R-project.org/doc/Rnews/
+
+Zeileis, A., Köll, S., & Graham, N. (2020). Various versatile variances: An object-oriented implementation of clustered covariances in R. *Journal of Statistical Software, 95*(1), 1–36. https://doi.org/10.18637/jss.v095.i01
